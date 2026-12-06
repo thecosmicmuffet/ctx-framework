@@ -1,62 +1,107 @@
-# ctx home
+# ctx
 
 ctx is a context navigation framework for AI-assisted creative work.
-It helps you keep orientation across sessions, models, and interruptions.
+It helps you keep your place across sessions, models, and interruptions.
 
-## Setup
+A session arrives empty (the **vessel**). What persists between sessions is the
+**harbor**: a small context store on disk. ctx carries one into the other with a
+**chart**, an orientation note of about eight lines, and saves it back with a
+**dock**, a cheap checkpoint. Commands grow from **kits**: prose that says what a
+capability is for before it exists as a script.
 
-1. Put this folder on your `PATH`.
-2. Open PowerShell 7+.
-3. Run:
+This is the home edition: one person, one main machine, local and cloud models
+working together.
+
+## Requirements
+
+- PowerShell 7.4 or later (`pwsh`). Every command is a PowerShell script.
+- Optional: bash and `jq`. The `ctx` bash router lists commands and hands each one
+  to `pwsh`, so the same commands work from bash on Linux, macOS, or Git Bash.
+
+## Quick start
+
+Linux or macOS:
+
+```bash
+git clone https://github.com/thecosmicmuffet/ctx-framework ~/ctx
+export PATH="$HOME/ctx:$PATH"   # add to your shell profile to keep it
+pwsh ~/ctx/bootstrap.ps1        # creates the context store
+cd /path/to/your/project
+ctx register                    # register the project
+ctx chart                       # orient
+```
+
+Windows (PowerShell 7):
 
 ```powershell
+git clone https://github.com/thecosmicmuffet/ctx-framework $HOME\ctx
+pwsh $HOME\ctx\bootstrap.ps1    # creates the context store and adds ctx to your User PATH
+# open a new terminal, then in your project:
+ctx register
 ctx chart
 ```
 
-If you're inside a project, register it first:
+`ctx` with no arguments lists every command: `[+]` implemented, `[?]` kit only.
 
-```powershell
-ctx register
+## Where context lives
+
+| Placeholder | Meaning | Default |
+|---|---|---|
+| `$CTX_HOME` | this package (commands, kits, lib) | the folder holding `ctx.ps1` |
+| `$CTX_ATCTX_DIR` | the context store | `$CTX_HOME/@ctx` |
+
+```text
+$CTX_ATCTX_DIR/
+├── registry.json            registered projects and their paths
+└── projects/<project>/
+    ├── chart                the current chart
+    ├── history.md           one line per dock
+    ├── state.dat            phase, work items, confidence
+    ├── todos.json           pending work by zone
+    ├── decisions.json       decisions with their reasons
+    ├── grip.md              durable working memory for this line of work
+    └── topics/              expandable detail
 ```
 
-## Philosophy
+Point `CTX_ATCTX_DIR` at any folder you like, including one a sync service keeps
+across machines. The store is created at runtime and is never part of this repo.
 
-- **Your context survives between sessions.**
-- **Chart is the heartbeat.** It gives a compact orientation snapshot.
-- **Dock is the checkpoint.** It records where to resume next.
-- **Commands grow through use.** If a command is missing, add it or grow it from a kit.
+## Session rhythm
 
-## Why use ctx at home?
+```text
+ctx chart  ->  work  ->  ctx dock  ->  ctx chart  ->  ...
+```
 
-ctx is designed for people working with:
+See [SKILL.md](SKILL.md) for the full practice, and [kits/](kits/) for what each
+command is for.
 
-- local models for fast, cheap iteration
-- cloud models for deeper synthesis
-- personal writing, design, research, planning, and reflective work
+## Package layout
 
-The framework helps manage handoff between small and large models so the next session can re-enter the work quickly.
+```text
+ctx            bash router (lists commands, routes to pwsh)
+ctx.ps1        PowerShell router
+bootstrap.ps1  creates the context store; on Windows also adds ctx to PATH
+validate.ps1   integrity checks: files, registry, syntax, router smoke test
+registry.json  every command and kit, with its token and status
+commands/      implemented commands (*.ps1)
+kits/          one *.kit.md per capability: purpose, shape, limits
+lib/           shared resolution, config, grip and labeling helpers
+SKILL.md       the skill file an agent reads first
+ctx-card.md    a static demo card for web minds
+```
 
-## Rate-limit aware by design
+## Growing ctx
 
-ctx is intentionally built around compact orientation.
-That makes it useful when:
+A missing command is information. Running `ctx <name>` for something that does not
+exist records it in the registry as requested. Write `kits/<name>.kit.md` (purpose,
+shape, limits) and, when the wording has settled, `commands/<name>.ps1`. Run
+`pwsh validate.ps1` before you share a change.
 
-- API budgets are limited
-- rate limits slow down long conversations
-- you want a small local model to prepare context before escalating to a larger one
+## Demo
 
-## Included ideas
-
-This home edition keeps:
-
-- the **vessel / harbor** model
-- the **descent** from unknown to situated work
-- the **chart / dock** rhythm
-- the **kit evolution** pattern for growing commands over time
-
-This edition removes enterprise orchestration assumptions.
-It is meant for one person, one machine, and durable personal context.
+Web minds can read [ctx-card.md](ctx-card.md). It is a demo map only. Nothing in that
+file runs.
 
 ## License
 
-MIT
+MIT. See [LICENSE](LICENSE).

@@ -72,31 +72,39 @@ Grow the command from a kit rather than bypassing the framework.
 
 ## Runtime layout
 
-ctx keeps durable context in `@ctx/` next to this package after bootstrap.
-Typical runtime layout:
+Two locations matter. Both are placeholders; set them to suit your machine.
+
+- `$CTX_HOME`: this package (`ctx`, `ctx.ps1`, `commands/`, `kits/`, `lib/`).
+- `$CTX_ATCTX_DIR`: the context store. Defaults to `$CTX_HOME/@ctx`.
 
 ```text
-ctx-home/
+$CTX_HOME/
 ├── SKILL.md
-├── ctx.ps1
-├── ctx
+├── ctx              (bash router; hands commands to pwsh)
+├── ctx.ps1          (PowerShell router)
 ├── bootstrap.ps1
-├── @ctx/
-│   ├── registry.json
-│   └── projects/
-│       └── my-project/
-│           ├── chart
-│           ├── history.md
-│           ├── state.dat
-│           ├── todos.json
-│           └── decisions.json
+├── registry.json    (commands and kits)
 ├── commands/
 ├── kits/
 └── lib/
+
+$CTX_ATCTX_DIR/
+├── registry.json    (registered projects)
+└── projects/
+    └── my-project/
+        ├── chart
+        ├── history.md
+        ├── state.dat
+        ├── todos.json
+        ├── decisions.json
+        └── grip.md
 ```
 
-`@ctx/` is created at runtime by `bootstrap.ps1` or `ctx register`.
+The store is created at runtime by `bootstrap.ps1` or `ctx register`.
 It is not part of the distributable package.
+
+Run commands as `ctx <command>` from bash or PowerShell 7.4+, or
+`pwsh $CTX_HOME/ctx.ps1 <command>` when `ctx` is not on your PATH.
 
 ## Practice rules
 
@@ -125,5 +133,14 @@ chart → work → dock → chart → work → dock
 - `ctx session` — named persistent sessions
 - `ctx grip` — durable wedge memory
 - `ctx pack` / `ctx unpack` — portable context handoff
+- `ctx finish` — close an iteration when the heading changes
+- `ctx register` — register the current directory as a project
+
+## Kits
+
+Each command has a kit in `kits/` that says what it is for, its shape, and its
+limits. Some kits have no command yet (`ctx` lists them as `[?]`); running one
+prints the kit. That is the token-to-implementation rule: the wording comes first,
+and is refined through use until parts of it can become a script.
 
 Remember: **chart is the heartbeat, dock is the checkpoint.**
