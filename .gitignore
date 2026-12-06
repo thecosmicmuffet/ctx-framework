@@ -1,0 +1,4 @@
+# Runtime context store created by bootstrap.ps1 or ctx register. Never part of the package.
+@ctx/
+# Portable archives written by ctx pack
+ctx-handoff-*.zip

@@ -7,7 +7,7 @@ param(
 
 $ErrorActionPreference = 'Stop'
 $FrameworkDir = $PSScriptRoot
-$AtCtxDir = Join-Path $FrameworkDir '@ctx'
+$AtCtxDir = if ($env:CTX_ATCTX_DIR) { $env:CTX_ATCTX_DIR } else { Join-Path $FrameworkDir '@ctx' }
 $RegistryFile = Join-Path $AtCtxDir 'registry.json'
 $ProjectsDir = Join-Path $AtCtxDir 'projects'
 
@@ -38,7 +38,7 @@ if ($Remove) {
     $entries = $currentUserPath -split ';' | Where-Object { $_ }
     $newPath = ($entries | Where-Object { $_ -ne $FrameworkDir }) -join ';'
     [Environment]::SetEnvironmentVariable('PATH', $newPath, 'User')
-    Write-Host 'Removed ctx-home from User PATH.' -ForegroundColor Yellow
+    Write-Host 'Removed ctx from User PATH.' -ForegroundColor Yellow
     exit 0
 }
 
@@ -52,6 +52,18 @@ if ($Status) {
     Write-Host "  Runtime:   $AtCtxDir"
     Write-Host "  Registry:  $RegistryFile"
     Write-Host "  In PATH:   $(if ($inUserPath) { 'yes' } else { 'no' })"
+    exit 0
+}
+
+if (-not $IsWindows) {
+    # Linux and macOS have no persistent User PATH to edit from here; say what to add instead.
+    Write-Host 'ctx home initialized.' -ForegroundColor Green
+    Write-Host "  Runtime: $AtCtxDir" -ForegroundColor Gray
+    Write-Host ''
+    Write-Host 'Next steps:' -ForegroundColor Cyan
+    Write-Host "  1. Add to your shell profile: export PATH=`"$FrameworkDir`:`$PATH`"" -ForegroundColor Gray
+    Write-Host '  2. Run: ctx register' -ForegroundColor Gray
+    Write-Host '  3. Run: ctx chart' -ForegroundColor Gray
     exit 0
 }
 

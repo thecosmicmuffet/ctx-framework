@@ -29,9 +29,10 @@ $ErrorActionPreference = 'Stop'
 $DefaultContextDir = if ($env:CTX_CONTEXT_DIR) {
     $env:CTX_CONTEXT_DIR
 } else {
-    # Legacy fallback: Navigate from ctx-commands/ -> ctx/ -> scripts/ -> project root
-    $ScriptDir = Split-Path -Parent (Split-Path -Parent (Split-Path -Parent $PSScriptRoot))
-    Join-Path $ScriptDir ".ctx"
+    # Resolve the registered project for the current directory (see lib/resolve.ps1).
+    . (Join-Path $PSScriptRoot ".." "lib" "resolve.ps1")
+    $resolvedCtx = Resolve-CtxProject
+    if ($resolvedCtx.ContextDir) { $resolvedCtx.ContextDir } else { Join-Path (Get-Location).Path ".ctx" }
 }
 
 $ContextDir = $DefaultContextDir
@@ -74,7 +75,7 @@ Get-ChildItem -Path $ContextDir -File -Recurse | ForEach-Object {
             foreach ($match in $matches) {
                 $allMatches += [PSCustomObject]@{
                     File = $file.Name
-                    RelativePath = $file.FullName.Replace("$ContextDir\", "")
+                    RelativePath = [System.IO.Path]::GetRelativePath($ContextDir, $file.FullName)
                     LineNumber = $match.LineNumber
                     Line = $match.Line
                     Context = $match.Context
@@ -162,7 +163,9 @@ foreach ($fileGroup in $groupedByFile) {
 
 # Summary
 Write-Host "Found $($allMatches.Count) matches in $filesWithMatches files." -ForegroundColor Cyan
-`n# Expand: find nearby terms
+
+
+# Expand: find nearby terms
 if ($Expand) {
     Write-Host ""
     $nearbyTerms = @{}

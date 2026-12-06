@@ -11,7 +11,8 @@ $ErrorActionPreference = 'Stop'
 . (Join-Path $PSScriptRoot '..' 'lib' 'resolve-additions.ps1')
 . (Join-Path $PSScriptRoot '..' 'lib' 'agents-plugin.ps1')
 
-$sessionRoot = Join-Path $env:USERPROFILE '.copilot\session-state'
+$userHome = if ($env:USERPROFILE) { $env:USERPROFILE } else { $HOME }
+$sessionRoot = Join-Path $userHome '.copilot' 'session-state'
 if (-not (Test-Path $sessionRoot)) { New-Item -ItemType Directory -Path $sessionRoot -Force | Out-Null }
 $atCtx = Find-AtCtxDir
 if (-not (Test-Path $atCtx)) { New-Item -ItemType Directory -Path $atCtx -Force | Out-Null }

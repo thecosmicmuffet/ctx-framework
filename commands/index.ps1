@@ -16,9 +16,10 @@ param(
 $DefaultContextDir = if ($env:CTX_CONTEXT_DIR) {
     $env:CTX_CONTEXT_DIR
 } else {
-    # Legacy fallback: Navigate from ctx-commands/ -> ctx/ -> scripts/ -> project root
-    $ScriptRoot = Split-Path -Parent (Split-Path -Parent (Split-Path -Parent $PSScriptRoot))
-    Join-Path $ScriptRoot ".ctx"
+    # Resolve the registered project for the current directory (see lib/resolve.ps1).
+    . (Join-Path $PSScriptRoot ".." "lib" "resolve.ps1")
+    $resolvedCtx = Resolve-CtxProject
+    if ($resolvedCtx.ContextDir) { $resolvedCtx.ContextDir } else { Join-Path (Get-Location).Path ".ctx" }
 }
 
 $ContextDir = if ($Path) { $Path } else { $DefaultContextDir }
