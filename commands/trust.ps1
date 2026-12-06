@@ -30,7 +30,7 @@ function Get-TrustLevel([int]$AgeDays) {
 }
 
 function Get-Scope([string]$Path) {
-    $norm = $Path.Replace('\\', '/')
+    $norm = $Path.Replace([char]'\', [char]'/')
     if ($norm -match '@ctx') { return 'Mind' }
     if ($norm -match 'https?://|^//') { return 'External' }
     return 'Body'

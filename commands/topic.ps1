@@ -133,7 +133,8 @@ $summaryText
     
     Set-Content -Path $topicPath -Value $template
     Write-Host "Created topic: $TopicName" -ForegroundColor Green
-    Write-Host "Path: $topicPath" -ForegroundColor DarkGray`n}
+    Write-Host "Path: $topicPath" -ForegroundColor DarkGray
+}
 
 function Archive-Topic {
     param([string]$TopicName)
@@ -154,7 +155,8 @@ function Archive-Topic {
     Move-Item -Path $topicPath -Destination $archivePath
     
     Write-Host "Archived topic: $TopicName" -ForegroundColor Green
-    Write-Host "Location: $archivePath" -ForegroundColor DarkGray`n}
+    Write-Host "Location: $archivePath" -ForegroundColor DarkGray
+}
 
 # Main dispatch
 switch -Regex ($Action) {

@@ -94,26 +94,26 @@ if ($Command -and $CommandAliases.ContainsKey($Command)) {
 # Bootstrap: Find CTX_HOME
 function Find-CtxHome {
     # 1. CTX_HOME environment variable
-    if ($env:CTX_HOME -and (Test-Path "$env:CTX_HOME\lib\core.sh")) {
+    if ($env:CTX_HOME -and (Test-Path (Join-Path $env:CTX_HOME "lib" "core.sh"))) {
         return $env:CTX_HOME
     }
 
     # 2. Script location (for in-tree usage)
     $scriptDir = Split-Path -Parent $MyInvocation.ScriptName
-    if (Test-Path "$scriptDir\lib\core.sh") {
+    if (Test-Path (Join-Path $scriptDir "lib" "core.sh")) {
         return $scriptDir
     }
 
     # 3. User installation
     $userCtx = Join-Path $HOME ".ctx"
-    if (Test-Path "$userCtx\lib\core.sh") {
+    if (Test-Path (Join-Path $userCtx "lib" "core.sh")) {
         return $userCtx
     }
 
     # 4. Search upward from PWD
     $dir = Get-Location
     while ($dir) {
-        $testPath = Join-Path $dir "ctx\lib\core.sh"
+        $testPath = Join-Path $dir "ctx" "lib" "core.sh"
         if (Test-Path $testPath) {
             return Join-Path $dir "ctx"
         }
@@ -324,14 +324,13 @@ if ($ShowHeader -and $LocationContext) {
 }
 
 # ── Telemetry: record command invocation ──────────────────────────────
-# Per-machine JSONL via OneDrive-safe event pattern. Each machine writes its
-# own file; ctx metrics merges them on read. See lib/onedrive-safe-write.ps1.
+# Local only: one append-only JSONL file per machine inside the context store
+# (telemetry-<machine>.jsonl), so a synced store never has two writers on one
+# file. Nothing is sent anywhere. Delete the file to clear it.
 try {
     $telemetryDir = $null
-    $skillRoot = Split-Path -Parent $CtxHome
-    $atCtxTelemetry = Join-Path $skillRoot "@ctx"
+    $atCtxTelemetry = if ($env:CTX_ATCTX_DIR) { $env:CTX_ATCTX_DIR } else { Join-Path $CtxHome "@ctx" }
     if (Test-Path $atCtxTelemetry) { $telemetryDir = $atCtxTelemetry }
-    elseif ($env:CTX_ATCTX_DIR) { $telemetryDir = $env:CTX_ATCTX_DIR }
 
     if ($telemetryDir) {
         $ps1Exists_ = Test-Path (Join-Path $CommandsDir "$Command.ps1")

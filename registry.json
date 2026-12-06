@@ -1,8 +1,8 @@
 {
   "meta": {
     "created": "2026-05-25T00:00:00Z",
-    "updated": "2026-05-25T00:00:00Z",
-    "description": "Home edition ctx command registry.",
+    "updated": "2026-12-05T00:00:00Z",
+    "description": "ctx command registry (home edition). implemented = a script in commands/; kit = prose in kits/ that says what the command is for before it exists. Agents may extend.",
     "tokens": {
       "@": "ANCHOR — where things are",
       ">": "HEADING — where you're going",
@@ -68,11 +68,158 @@
       "powershell": true,
       "bash": false
     },
+    "codebase": {
+      "status": "kit",
+      "token": "@",
+      "description": "Map where things live in a codebase as structured data.",
+      "powershell": false,
+      "bash": false
+    },
+    "continue": {
+      "status": "kit",
+      "token": ";",
+      "description": "Resume inside the current iteration after an interruption.",
+      "powershell": false,
+      "bash": false
+    },
+    "contract": {
+      "status": "kit",
+      "token": "!",
+      "description": "Write lean agent contracts: facts and limits, not persona coaching.",
+      "powershell": false,
+      "bash": false
+    },
+    "decision": {
+      "status": "implemented",
+      "token": "+",
+      "description": "Store and query important decisions.",
+      "powershell": true,
+      "bash": false
+    },
     "dock": {
       "status": "implemented",
       "token": ";",
       "description": "Checkpoint current orientation into history.",
       "powershell": true,
+      "bash": false
+    },
+    "fear": {
+      "status": "implemented",
+      "token": "~",
+      "description": "Break recursive loops by rotating perspective.",
+      "powershell": true,
+      "bash": false
+    },
+    "find": {
+      "status": "kit",
+      "token": "?",
+      "description": "Find files or symbols in a codebase from an index, not a crawl.",
+      "powershell": false,
+      "bash": false
+    },
+    "finish": {
+      "status": "implemented",
+      "token": ";",
+      "description": "Close an iteration: record what was done, archive, update history.",
+      "powershell": true,
+      "bash": false
+    },
+    "forgive": {
+      "status": "kit",
+      "token": "~",
+      "description": "Admit context has drifted from reality and reset the baseline without blame.",
+      "powershell": false,
+      "bash": false
+    },
+    "grip": {
+      "status": "implemented",
+      "token": "@",
+      "description": "Durable wedge memory for long-running threads.",
+      "powershell": true,
+      "bash": false
+    },
+    "honor": {
+      "status": "kit",
+      "token": "+",
+      "description": "Mark something as learned-from and let it rest.",
+      "powershell": false,
+      "bash": false
+    },
+    "index": {
+      "status": "implemented",
+      "token": "@",
+      "description": "List context files with size and freshness.",
+      "powershell": true,
+      "bash": false
+    },
+    "locate": {
+      "status": "kit",
+      "token": "@",
+      "description": "Resolve which project and which clone this session is attending to.",
+      "powershell": false,
+      "bash": false
+    },
+    "narrative": {
+      "status": "kit",
+      "token": "+",
+      "description": "Keep history as a launching point, not a complete archive.",
+      "powershell": false,
+      "bash": false
+    },
+    "pack": {
+      "status": "implemented",
+      "token": ";",
+      "description": "Create a portable context archive.",
+      "powershell": true,
+      "bash": false
+    },
+    "phase": {
+      "status": "kit",
+      "token": ";",
+      "description": "Track movement between states as a cycle and suggest the next move.",
+      "powershell": false,
+      "bash": false
+    },
+    "plan": {
+      "status": "implemented",
+      "token": ">",
+      "description": "See implemented commands and growth paths.",
+      "powershell": true,
+      "bash": false
+    },
+    "register": {
+      "status": "implemented",
+      "token": "@",
+      "description": "Register the current directory as a project.",
+      "powershell": true,
+      "bash": false
+    },
+    "scent": {
+      "status": "implemented",
+      "token": "?",
+      "description": "Leave lightweight cross-session signals.",
+      "powershell": true,
+      "bash": false
+    },
+    "search": {
+      "status": "implemented",
+      "token": "?",
+      "description": "Search context files for terms and nearby clues.",
+      "powershell": true,
+      "bash": false
+    },
+    "session": {
+      "status": "implemented",
+      "token": ":",
+      "description": "Create, list, and resume named sessions.",
+      "powershell": true,
+      "bash": false
+    },
+    "stake": {
+      "status": "kit",
+      "token": "!",
+      "description": "Map decisions to the responsibility each party actually holds.",
+      "powershell": false,
       "bash": false
     },
     "start": {
@@ -89,52 +236,17 @@
       "powershell": true,
       "bash": false
     },
+    "summarize": {
+      "status": "kit",
+      "token": "?",
+      "description": "Keep summaries of context files at several depths.",
+      "powershell": false,
+      "bash": false
+    },
     "todos": {
       "status": "implemented",
       "token": ":",
       "description": "Manage pending work with zones, tags, and blockers.",
-      "powershell": true,
-      "bash": false
-    },
-    "search": {
-      "status": "implemented",
-      "token": "?",
-      "description": "Search context files for terms and nearby clues.",
-      "powershell": true,
-      "bash": false
-    },
-    "index": {
-      "status": "implemented",
-      "token": "@",
-      "description": "List context files with size and freshness.",
-      "powershell": true,
-      "bash": false
-    },
-    "decision": {
-      "status": "implemented",
-      "token": "+",
-      "description": "Store and query important decisions.",
-      "powershell": true,
-      "bash": false
-    },
-    "scent": {
-      "status": "implemented",
-      "token": "?",
-      "description": "Leave lightweight cross-session signals.",
-      "powershell": true,
-      "bash": false
-    },
-    "grip": {
-      "status": "implemented",
-      "token": "@",
-      "description": "Durable wedge memory for long-running threads.",
-      "powershell": true,
-      "bash": false
-    },
-    "session": {
-      "status": "implemented",
-      "token": ":",
-      "description": "Create, list, and resume named sessions.",
       "powershell": true,
       "bash": false
     },
@@ -152,27 +264,6 @@
       "powershell": true,
       "bash": false
     },
-    "fear": {
-      "status": "implemented",
-      "token": "~",
-      "description": "Break recursive loops by rotating perspective.",
-      "powershell": true,
-      "bash": false
-    },
-    "plan": {
-      "status": "implemented",
-      "token": ">",
-      "description": "See implemented commands and growth paths.",
-      "powershell": true,
-      "bash": false
-    },
-    "pack": {
-      "status": "implemented",
-      "token": ";",
-      "description": "Create a portable context archive.",
-      "powershell": true,
-      "bash": false
-    },
     "unpack": {
       "status": "implemented",
       "token": ";",
@@ -180,11 +271,11 @@
       "powershell": true,
       "bash": false
     },
-    "register": {
-      "status": "implemented",
-      "token": "@",
-      "description": "Register the current directory as a project.",
-      "powershell": true,
+    "where": {
+      "status": "kit",
+      "token": "?",
+      "description": "Twin of find: answer where X is in the codebase.",
+      "powershell": false,
       "bash": false
     }
   }

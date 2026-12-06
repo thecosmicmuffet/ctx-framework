@@ -11,6 +11,20 @@ function Get-AtCtxRegistry {
     try { return Get-Content $registryFile -Raw | ConvertFrom-Json } catch { return $null }
 }
 
+function ConvertTo-CtxComparablePath {
+    # Registry paths may be written with either separator and may end in one.
+    # Normalize to forward slashes and drop trailing separators, but keep a bare
+    # root ('/' or 'C:/') intact so it still matches everything beneath it.
+    param([string]$Path)
+    if (-not $Path) { return $null }
+    $n = $Path.Replace([char]'\', [char]'/')
+    while ($n -match '//') { $n = $n.Replace('//', '/') }
+    $trimmed = $n.TrimEnd([char]'/')
+    if (-not $trimmed) { return '/' }
+    if ($trimmed -match '^[A-Za-z]:$') { return $trimmed + '/' }
+    return $trimmed
+}
+
 function Resolve-CtxProject {
     [CmdletBinding()]
     param([string]$FromPath = (Get-Location).Path)
@@ -40,12 +54,17 @@ function Resolve-CtxProject {
     if ($registry -and $registry.projects) {
         $best = $null
         $bestLen = -1
+        $from = ConvertTo-CtxComparablePath $FromPath
         foreach ($prop in $registry.projects.PSObject.Properties) {
             $proj = $prop.Value
             foreach ($p in @($proj.paths)) {
                 if (-not $p) { continue }
-                $norm = $p.TrimEnd('\\', '/')
-                if ($FromPath.StartsWith($norm, [System.StringComparison]::OrdinalIgnoreCase) -and $norm.Length -gt $bestLen) {
+                # Compare with one separator style and require a path boundary,
+                # so /work/app does not claim /work/app-old.
+                $norm = ConvertTo-CtxComparablePath $p
+                if (-not $norm) { continue }
+                $isMatch = ($from -ieq $norm) -or $from.StartsWith($norm + '/', [System.StringComparison]::OrdinalIgnoreCase) -or ($norm.EndsWith('/') -and $from.StartsWith($norm, [System.StringComparison]::OrdinalIgnoreCase))
+                if ($isMatch -and $norm.Length -gt $bestLen) {
                     $best = $prop
                     $bestLen = $norm.Length
                 }

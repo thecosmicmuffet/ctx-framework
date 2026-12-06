@@ -68,7 +68,7 @@ NC='\033[0m' # No Color
 
 # Bootstrap: ensure registry exists
 if [[ ! -f "$REGISTRY_PATH" ]]; then
-    cat > "$REGISTRY_PATH" << 'EOF'
+    cat > "$REGISTRY_PATH" << EOF
 {
   "meta": {
     "created": "$(date -Iseconds)",

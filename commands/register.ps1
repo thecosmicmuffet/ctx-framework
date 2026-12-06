@@ -75,7 +75,8 @@ try {
         if ($fetchLine -match '^\S+\s+(\S+)\s+\(fetch\)') { $gitRemote = $matches[1] }
     }
     $gitRoot = (git rev-parse --show-toplevel 2>$null)
-    if ($gitRoot) { $gitRoot = $gitRoot.Replace('/', '\\') }
+    # git prints forward slashes; GetFullPath returns the platform form (backslashes on Windows).
+    if ($gitRoot) { $gitRoot = [System.IO.Path]::GetFullPath($gitRoot) }
 } catch {}
 
 $projectId = if ($Id) { $Id } elseif ($Name) { ($Name -replace '[^a-zA-Z0-9-]', '-').ToLower().Trim('-') } elseif ($gitRoot) { Split-Path $gitRoot -Leaf } else { Split-Path $cwd -Leaf }

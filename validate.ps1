@@ -1,6 +1,6 @@
 #!/usr/bin/env pwsh
 # ctx home edition — framework integrity validation
-# Run from ctx-home/ root
+# Run from the repository root
 
 param(
     [switch]$Quiet,     # suppress passing tests
@@ -44,7 +44,7 @@ if (-not $Json) {
 # ── 1. Infrastructure files ─────────────────────────────────────────
 if (-not $Json) { Write-Host "1. Infrastructure" -ForegroundColor Yellow }
 
-$infrastructure = @("ctx.ps1", "ctx", "bootstrap.ps1", "registry.json", "SKILL.md", "HOME-README.md")
+$infrastructure = @("ctx.ps1", "ctx", "bootstrap.ps1", "registry.json", "SKILL.md", "README.md", "LICENSE")
 foreach ($f in $infrastructure) {
     $p = Join-Path $frameworkPath $f
     if (Test-Path $p) { Pass "exists: $f" } else { Fail "missing: $f" }
@@ -159,7 +159,7 @@ if (-not $Json) { Write-Host "" }
 if (-not $Json) { Write-Host "6. Router smoke test" -ForegroundColor Yellow }
 
 try {
-    $output = & "$frameworkPath\ctx.ps1" 2>&1 | Out-String
+    $output = & (Join-Path $frameworkPath "ctx.ps1") 2>&1 | Out-String
     if ($output -match 'ctx' -or $LASTEXITCODE -eq 0) {
         Pass "router executes and produces output"
     } else {

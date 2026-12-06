@@ -4,7 +4,7 @@ function Get-AtCtxRoot {
 
 function Get-GripDir {
     param([string]$WedgeId = 'home')
-    return (Join-Path (Get-AtCtxRoot) "projects\$WedgeId")
+    return (Join-Path (Get-AtCtxRoot) 'projects' $WedgeId)
 }
 
 function Get-GripPath {
