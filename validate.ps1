@@ -159,7 +159,7 @@ if (-not $Json) { Write-Host "" }
 if (-not $Json) { Write-Host "6. Router smoke test" -ForegroundColor Yellow }
 
 try {
-    $output = & "$frameworkPath\ctx.ps1" 2>&1 | Out-String
+    $output = & (Join-Path $frameworkPath "ctx.ps1") 2>&1 | Out-String
     if ($output -match 'ctx' -or $LASTEXITCODE -eq 0) {
         Pass "router executes and produces output"
     } else {

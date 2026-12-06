@@ -94,26 +94,26 @@ if ($Command -and $CommandAliases.ContainsKey($Command)) {
 # Bootstrap: Find CTX_HOME
 function Find-CtxHome {
     # 1. CTX_HOME environment variable
-    if ($env:CTX_HOME -and (Test-Path "$env:CTX_HOME\lib\core.sh")) {
+    if ($env:CTX_HOME -and (Test-Path (Join-Path $env:CTX_HOME "lib" "core.sh"))) {
         return $env:CTX_HOME
     }
 
     # 2. Script location (for in-tree usage)
     $scriptDir = Split-Path -Parent $MyInvocation.ScriptName
-    if (Test-Path "$scriptDir\lib\core.sh") {
+    if (Test-Path (Join-Path $scriptDir "lib" "core.sh")) {
         return $scriptDir
     }
 
     # 3. User installation
     $userCtx = Join-Path $HOME ".ctx"
-    if (Test-Path "$userCtx\lib\core.sh") {
+    if (Test-Path (Join-Path $userCtx "lib" "core.sh")) {
         return $userCtx
     }
 
     # 4. Search upward from PWD
     $dir = Get-Location
     while ($dir) {
-        $testPath = Join-Path $dir "ctx\lib\core.sh"
+        $testPath = Join-Path $dir "ctx" "lib" "core.sh"
         if (Test-Path $testPath) {
             return Join-Path $dir "ctx"
         }
