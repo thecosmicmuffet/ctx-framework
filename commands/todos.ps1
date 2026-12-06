@@ -109,7 +109,8 @@ function Complete-Todo([string]$Id) {
     $todo = Find-Todo $data (Resolve-Id $Id)
     if (-not $todo) { throw "Todo not found: $Id" }
     $todo.status = 'complete'
-    $todo.completed = (Get-Date -Format 'o')
+    # Items created before completion tracking have no 'completed' field yet.
+    $todo | Add-Member -NotePropertyName completed -NotePropertyValue (Get-Date -Format 'o') -Force
     Save-TodosData $data
     Add-Content $historyMd ("- $(Get-Date -Format 'yyyy-MM-dd HH:mm') :: completed todo [$($todo.id)] $($todo.title)")
     Write-Host "Completed [$($todo.id)] $($todo.title)" -ForegroundColor Green

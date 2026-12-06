@@ -8,8 +8,13 @@ param(
     [switch]$Json
 )
 
-if (-not $Wedge) { $Wedge = if ($env:CTX_PROJECT_ID) { $env:CTX_PROJECT_ID } else { 'home' } }
+. (Join-Path $PSScriptRoot '..' 'lib' 'resolve.ps1')
 . (Join-Path $PSScriptRoot '..' 'lib' 'grip.ps1')
+if (-not $Wedge) {
+    # Default wedge: the current project (from the router's environment or path resolution), else 'home'.
+    $Wedge = if ($env:CTX_PROJECT_ID) { $env:CTX_PROJECT_ID } else { (Resolve-CtxProject).ProjectId }
+    if (-not $Wedge) { $Wedge = 'home' }
+}
 
 function Show-Grip {
     $content = Read-Grip -WedgeId $Wedge
@@ -26,7 +31,7 @@ function Show-Grip {
 }
 
 switch ($Token1) {
-    $null { Show-Grip }
+    { [string]::IsNullOrEmpty($_) } { Show-Grip }
     'show' { Show-Grip }
     'init' { Write-Host (Initialize-Grip -WedgeId $Wedge) -ForegroundColor Green }
     'note' { Append-GripNote -WedgeId $Wedge -Note $Token2; Write-Host 'Note appended.' -ForegroundColor Green }
