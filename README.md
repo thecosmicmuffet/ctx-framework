@@ -66,6 +66,9 @@ $CTX_ATCTX_DIR/
 Point `CTX_ATCTX_DIR` at any folder you like, including one a sync service keeps
 across machines. The store is created at runtime and is never part of this repo.
 
+`ctx.ps1` appends one line per command to `telemetry-<machine>.jsonl` in the store
+(command, status, project, time). It stays on your disk; delete it whenever you like.
+
 ## Session rhythm
 
 ```text
